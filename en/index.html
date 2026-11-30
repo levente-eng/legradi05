@@ -23,14 +23,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rajdhani:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/legradi-v3.css?v=20260818-lang1" rel="stylesheet"/>
 <style id="home-retail-gallery-style">
-.home-retail-gallery .home-retail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,20px);align-items:start}
-.home-retail-gallery .home-retail-photo{margin:0;min-width:0;aspect-ratio:3/4;overflow:hidden}
-.home-retail-gallery .home-retail-photo.is-wide{grid-column:span 2;aspect-ratio:3/2}
+.home-retail-gallery .home-retail-grid{--retail-gap:clamp(12px,1.5vw,20px);display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - var(--retail-gap))/2);gap:var(--retail-gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;align-items:stretch}
+.home-retail-gallery .home-retail-grid::-webkit-scrollbar{display:none}
+.home-retail-gallery .home-retail-photo{margin:0;min-width:0;height:clamp(300px,44vw,560px);overflow:hidden;scroll-snap-align:start}
 .home-retail-gallery .gallery-button{height:100%;cursor:zoom-in}
-.home-retail-gallery .gallery-button img{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
-.home-retail-gallery .gallery-button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.home-retail-gallery .gallery-button img{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;background:#151515}
+.home-retail-gallery .gallery-button:focus-visible,.home-retail-gallery .retail-arrow:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.home-retail-gallery .retail-controls{display:flex;justify-content:center;align-items:center;gap:1.2rem;margin-top:1.2rem}
+.home-retail-gallery .retail-arrow{width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:#151515;color:#fff;cursor:pointer;font-size:2rem;line-height:1;display:grid;place-items:center}
+.home-retail-gallery .retail-arrow:hover{background:#d5222a;border-color:#d5222a}
+.home-retail-gallery .retail-counter{min-width:6rem;text-align:center;color:#ddd;font-variant-numeric:tabular-nums}
+.home-retail-gallery .retail-hint{text-align:center;color:#aaa;font-size:.85rem;margin:.75rem 0 0}
 .home-retail-gallery .home-retail-cta{margin-top:2rem}
-@media(max-width:640px){.home-retail-gallery .home-retail-grid{grid-template-columns:1fr;gap:12px}.home-retail-gallery .home-retail-photo.is-wide{grid-column:auto;aspect-ratio:4/3}}
+.home-retail-gallery .retail-arrow[hidden]{display:none}
+@media(max-width:640px){.home-retail-gallery .home-retail-grid{grid-auto-columns:100%;--retail-gap:12px}.home-retail-gallery .home-retail-photo{height:clamp(300px,105vw,540px)}}
 </style>
 </head>
 <body data-page="home">
@@ -78,7 +84,7 @@
 <div><span class="icon"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 22s7-6 7-13a7 7 0 10-14 0c0 7 7 13 7 13zM12 11a2 2 0 110-4 2 2 0 010 4z"></path></svg></span><strong>Határokon át</strong><span>Magyarországi és ausztriai kivitelezések</span></div>
 </div></section>
 <section class="section section-dark"><div class="container split-grid profile-feature">
-<div class="media-frame" data-reveal=""><img alt="Egyedi üzletberendezés világított polcrendszerrel" loading="lazy" src="assets/images/references/premium-uzletberendezes/00-main.webp"/></div>
+<div class="media-frame" data-reveal=""><img alt="Floating anthracite-grey shelving attached to a column" loading="lazy" decoding="async" src="../assets/images/references/2026-september/20260922_120918.webp"/></div>
 <div class="split-copy" data-reveal="">
 <p class="eyebrow">Meghatározó szakterületünk</p><h2>Üzletberendezések, amelyek a márkát képviselik.</h2>
 <p>Az üzletberendezések tervezése, gyártása és helyszíni kivitelezése vállalkozásunk fő profilja. Komplett berendezéseket, pultokat, display rendszereket, kirakati elemeket és egyedi fényinstallációkat készítünk.</p>
@@ -91,43 +97,41 @@
 <div class="section-heading" data-reveal="">
 <p class="eyebrow">Shopfitting &amp; interior fit-out</p><h2>Recent projects</h2><p>A closer look at our recent shopfitting and interior fit-out projects.</p>
 </div>
-<div class="home-retail-grid">
-<figure class="home-retail-photo is-wide" data-reveal="">
+<div class="home-retail-grid" id="home-retail-track" role="region" aria-label="Recent projects" tabindex="0">
+<figure class="home-retail-photo">
 <button type="button" class="gallery-button" data-lightbox-src="../assets/images/references/2026-september/20260922_103108.webp" data-lightbox-caption="Retail interior with custom wall displays and seating" aria-label="Enlarge image: Retail interior with custom wall displays and seating">
 <img src="../assets/images/references/2026-september/20260922_103108.webp" alt="Retail interior with custom wall displays and seating" width="1800" height="1350" loading="lazy" decoding="async"/>
 </button>
 </figure>
-<figure class="home-retail-photo" data-reveal="">
+<figure class="home-retail-photo">
 <button type="button" class="gallery-button" data-lightbox-src="../assets/images/references/2026-september/20260922_105107.webp" data-lightbox-caption="Timber-framed clothing display" aria-label="Enlarge image: Timber-framed clothing display">
 <img src="../assets/images/references/2026-september/20260922_105107.webp" alt="Timber-framed clothing display" width="1350" height="1800" loading="lazy" decoding="async"/>
 </button>
 </figure>
-<figure class="home-retail-photo" data-reveal="">
+<figure class="home-retail-photo">
 <button type="button" class="gallery-button" data-lightbox-src="../assets/images/references/2026-september/20260916_160242.webp" data-lightbox-caption="Black-framed retail display units" aria-label="Enlarge image: Black-framed retail display units">
 <img src="../assets/images/references/2026-september/20260916_160242.webp" alt="Black-framed retail display units" width="1350" height="1800" loading="lazy" decoding="async"/>
 </button>
 </figure>
-<figure class="home-retail-photo" data-reveal="">
+<figure class="home-retail-photo">
 <button type="button" class="gallery-button" data-lightbox-src="../assets/images/references/2026-september/20260922_102040.webp" data-lightbox-caption="Custom clothing display" aria-label="Enlarge image: Custom clothing display">
 <img src="../assets/images/references/2026-september/20260922_102040.webp" alt="Custom clothing display" width="1350" height="1800" loading="lazy" decoding="async"/>
 </button>
 </figure>
-<figure class="home-retail-photo" data-reveal="">
+<figure class="home-retail-photo">
 <button type="button" class="gallery-button" data-lightbox-src="../assets/images/references/2026-september/20260922_120147.webp" data-lightbox-caption="Colourful shelving unit around a column" aria-label="Enlarge image: Colourful shelving unit around a column">
 <img src="../assets/images/references/2026-september/20260922_120147.webp" alt="Colourful shelving unit around a column" width="1350" height="1800" loading="lazy" decoding="async"/>
 </button>
 </figure>
-<figure class="home-retail-photo" data-reveal="">
-<button type="button" class="gallery-button" data-lightbox-src="../assets/images/references/2026-september/20260922_120918.webp" data-lightbox-caption="Dark retail shelving and merchandise display" aria-label="Enlarge image: Dark retail shelving and merchandise display">
-<img src="../assets/images/references/2026-september/20260922_120918.webp" alt="Dark retail shelving and merchandise display" width="1350" height="1800" loading="lazy" decoding="async"/>
-</button>
-</figure>
-<figure class="home-retail-photo is-wide" data-reveal="">
+
+<figure class="home-retail-photo">
 <button type="button" class="gallery-button" data-lightbox-src="../assets/images/references/2026-september/20260922_115741.webp" data-lightbox-caption="Custom vanity unit and mirror" aria-label="Enlarge image: Custom vanity unit and mirror">
 <img src="../assets/images/references/2026-september/20260922_115741.webp" alt="Custom vanity unit and mirror" width="1800" height="1350" loading="lazy" decoding="async"/>
 </button>
 </figure>
 </div>
+<div class="retail-controls"><button class="retail-arrow" type="button" data-retail-prev aria-controls="home-retail-track" aria-label="Previous image">‹</button><span class="retail-counter" data-retail-counter aria-live="polite">1–2 / 6</span><button class="retail-arrow" type="button" data-retail-next aria-controls="home-retail-track" aria-label="Next image">›</button></div>
+<p class="retail-hint">Use the arrows or swipe to browse.</p>
 <div class="center home-retail-cta"><a class="button button-outline" href="referenciak.html">All references</a></div>
 </div></section>
 <section class="section section-light"><div class="container">
@@ -175,7 +179,7 @@
 <div class="gallery-grid gallery-featured">
 <figure class="gallery-item" data-reveal="">
 <a aria-label="Prémium üzletberendezés referencia megnyitása" class="gallery-button" href="referenciak.html#premium-uzletberendezes">
-<img alt="Prémium üzletberendezés" decoding="async" loading="lazy" src="assets/images/references/premium-uzletberendezes/00-main.webp"/>
+<img alt="Prémium üzletberendezés" decoding="async" loading="lazy" src="../assets/images/references/premium-uzletberendezes/03.webp"/>
 <span class="gallery-overlay"><span class="micro-tag">Üzletberendezés</span><strong>Prémium üzletberendezés</strong><small>További képek a referenciák között</small></span>
 </a>
 </figure>
@@ -261,6 +265,8 @@
 <button aria-label="Vissza az oldal tetejére" class="back-to-top" data-back-to-top="" type="button">↑</button>
 <div aria-label="Kép nagyítása" aria-modal="true" class="lightbox" data-lightbox="" hidden="" role="dialog">
 <button aria-label="Bezárás" class="lightbox-close" type="button">×</button>
+<button type="button" class="lightbox-nav lightbox-prev" data-lightbox-prev aria-label="Previous image" hidden>‹</button>
+<button type="button" class="lightbox-nav lightbox-next" data-lightbox-next aria-label="Next image" hidden>›</button>
 <img alt="" src=""/>
 <p></p>
 </div>
@@ -269,5 +275,84 @@
 <button class="button button-small button-red" data-cookie-accept="" type="button">Rendben</button>
 </div>
 <script defer="True" src="assets/js/i18n.js?v=20260818-lang1"></script><script defer="" src="assets/js/main.js?v=20260818-references"></script>
+<script id="home-retail-carousel-script">
+document.addEventListener('DOMContentLoaded', () => {
+  const section = document.getElementById('home-retail-gallery');
+  if (!section) return;
+  const track = section.querySelector('.home-retail-grid');
+  const slides = Array.from(track.querySelectorAll('.home-retail-photo'));
+  const buttons = slides.map(slide => slide.querySelector('[data-lightbox-src]'));
+  const counter = section.querySelector('[data-retail-counter]');
+  const mobile = window.matchMedia('(max-width:640px)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const perView = () => mobile.matches ? 1 : 2;
+  const step = () => slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth;
+  const first = () => Math.min(slides.length - perView(), Math.max(0, Math.round(track.scrollLeft / (step() || 1))));
+  let target = 0;
+  let scrollTimer;
+  function refresh() {
+    const start = first();
+    counter.textContent = (perView() === 1 ? String(start + 1) : (start + 1) + '–' + Math.min(slides.length, start + perView())) + ' / ' + slides.length;
+  }
+  function move(delta) {
+    const max = slides.length - perView();
+    target += delta * perView();
+    if (target > max) target = 0;
+    if (target < 0) target = max;
+    track.scrollTo({left:target * step(),behavior:reduced.matches ? 'instant' : 'smooth'});
+    counter.textContent = (perView() === 1 ? String(target + 1) : (target + 1) + '–' + Math.min(slides.length,target + perView())) + ' / ' + slides.length;
+  }
+  track.addEventListener('scroll', () => {refresh();clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{target=first();refresh();},160);},{passive:true});
+  section.querySelector('[data-retail-prev]').addEventListener('click',()=>move(-1));
+  section.querySelector('[data-retail-next]').addEventListener('click',()=>move(1));
+  track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}});
+  window.addEventListener('resize',()=>{target=first();refresh();},{passive:true});
+  refresh();
+
+  // Keep the existing site's lightbox close behavior, but browse the entire new gallery.
+  const box = document.querySelector('[data-lightbox]');
+  const img = box?.querySelector('img');
+  const caption = box?.querySelector('p');
+  const previous = box?.querySelector('[data-lightbox-prev]');
+  const next = box?.querySelector('[data-lightbox-next]');
+  const close = box?.querySelector('.lightbox-close');
+  if (!box || !img || !previous || !next) return;
+  let active = -1;
+  let opener = null;
+  let touch = null;
+  function show(index) {
+    active=(index+buttons.length)%buttons.length;
+    const button=buttons[active];
+    img.src=button.dataset.lightboxSrc;
+    img.alt=button.dataset.lightboxCaption||'';
+    if(caption) caption.textContent=(button.dataset.lightboxCaption||'')+' — '+(active+1)+' / '+buttons.length;
+  }
+  function open(index,button){
+    opener=button;show(index);box.hidden=false;previous.hidden=false;next.hidden=false;
+    document.body.style.overflow='hidden';close?.focus();
+  }
+  track.addEventListener('click',event=>{
+    const button=event.target.closest('[data-lightbox-src]');
+    const index=buttons.indexOf(button);
+    if(index<0)return;
+    event.preventDefault();event.stopPropagation();open(index,button);
+  },true);
+  const isActive=()=>active>=0&&!box.hidden;
+  previous.addEventListener('click',()=>{if(isActive())show(active-1);});
+  next.addEventListener('click',()=>{if(isActive())show(active+1);});
+  document.addEventListener('keydown',event=>{
+    if(!isActive())return;
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();show(active+(event.key==='ArrowLeft'?-1:1));}
+  });
+  box.addEventListener('touchstart',event=>{if(isActive()&&event.touches.length===1){const t=event.touches[0];touch={x:t.clientX,y:t.clientY};}else touch=null;},{passive:true});
+  box.addEventListener('touchend',event=>{
+    if(!touch||!isActive())return;
+    const t=event.changedTouches[0];const dx=t.clientX-touch.x,dy=t.clientY-touch.y;touch=null;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)show(active+(dx<0?1:-1));
+  },{passive:true});
+  box.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
+  new MutationObserver(()=>{if(box.hidden&&active>=0){active=-1;opener?.focus({preventScroll:true});opener=null;}}).observe(box,{attributes:true,attributeFilter:['hidden']});
+});
+</script>
 </body>
 </html>
