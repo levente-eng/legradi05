@@ -66,6 +66,9 @@
   let activeProjectIndex = 0;
   let activeProjectTitle = '';
   let activeProjectTitleGetter = null;
+  const homeGalleryButtons = Array.from(document.querySelectorAll('#home-retail-gallery [data-lightbox-src]'));
+  let homeGalleryOpener = null;
+  let homeGalleryTouch = null;
   function openLightbox(src, caption) {
     if (!lightbox || !lightboxImage) return;
     lightboxImage.src = src;
@@ -77,6 +80,10 @@
   }
   function closeLightbox() {
     if (!lightbox) return;
+    const opener = homeGalleryOpener;
+    homeGalleryOpener = null;
+    homeGalleryTouch = null;
+    lightbox.classList.remove('is-home-gallery');
     lightbox.hidden = true;
     document.body.style.overflow = '';
     if (lightboxImage) lightboxImage.src = '';
@@ -86,17 +93,38 @@
     activeProjectTitleGetter = null;
     if (lightboxPrev) lightboxPrev.hidden = true;
     if (lightboxNext) lightboxNext.hidden = true;
+    opener?.focus({ preventScroll: true });
   }
   function showLightboxProjectImage() {
     if (!activeProjectImages.length || !lightboxImage) return;
     const src = activeProjectImages[activeProjectIndex];
     lightboxImage.src = src;
+    if (homeGalleryOpener) {
+      const caption = homeGalleryButtons[activeProjectIndex].dataset.lightboxCaption || '';
+      lightboxImage.alt = caption;
+      if (lightboxCaption) lightboxCaption.textContent = `${caption} \u2014 ${activeProjectIndex + 1} / ${activeProjectImages.length}`;
+      return;
+    }
     const currentTitle = activeProjectTitleGetter ? activeProjectTitleGetter() : activeProjectTitle;
     const imageWord = document.documentElement.lang === 'en' ? 'image' : document.documentElement.lang === 'de' ? 'Bild' : 'kép';
     lightboxImage.alt = `${currentTitle} — ${activeProjectIndex + 1}. ${imageWord}`;
     if (lightboxCaption) lightboxCaption.textContent = `${currentTitle} — ${activeProjectIndex + 1} / ${activeProjectImages.length}`;
   }
   document.querySelectorAll('[data-lightbox-src]').forEach(btn => btn.addEventListener('click', () => {
+    const homeIndex = homeGalleryButtons.indexOf(btn);
+    if (homeIndex !== -1 && lightbox && lightboxImage) {
+      homeGalleryOpener = btn;
+      activeProjectImages = homeGalleryButtons.map(button => button.dataset.lightboxSrc);
+      activeProjectIndex = homeIndex;
+      activeProjectTitle = '';
+      activeProjectTitleGetter = null;
+      lightbox.classList.add('is-home-gallery');
+      openLightbox(btn.dataset.lightboxSrc, btn.dataset.lightboxCaption);
+      showLightboxProjectImage();
+      if (lightboxPrev) lightboxPrev.hidden = activeProjectImages.length <= 1;
+      if (lightboxNext) lightboxNext.hidden = activeProjectImages.length <= 1;
+      return;
+    }
     activeProjectImages = [];
     if (lightboxPrev) lightboxPrev.hidden = true;
     if (lightboxNext) lightboxNext.hidden = true;
@@ -172,8 +200,41 @@
     activeProjectIndex = (activeProjectIndex + 1) % activeProjectImages.length;
     showLightboxProjectImage();
   });
+  lightbox?.addEventListener('touchstart', event => {
+    if (!homeGalleryOpener || lightbox.hidden || event.touches.length !== 1) {
+      homeGalleryTouch = null;
+      return;
+    }
+    const t = event.touches[0];
+    homeGalleryTouch = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  lightbox?.addEventListener('touchend', event => {
+    const start = homeGalleryTouch;
+    homeGalleryTouch = null;
+    if (!start || !homeGalleryOpener || lightbox.hidden || activeProjectImages.length <= 1) return;
+    const t = event.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - start.x, dy = t.clientY - start.y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      activeProjectIndex = (activeProjectIndex + (dx < 0 ? 1 : -1) + activeProjectImages.length) % activeProjectImages.length;
+      showLightboxProjectImage();
+    }
+  }, { passive: true });
+  lightbox?.addEventListener('touchcancel', () => { homeGalleryTouch = null; }, { passive: true });
   document.addEventListener('keydown', event => {
-    if (!lightbox || lightbox.hidden || activeProjectImages.length <= 1) return;
+    if (!lightbox || lightbox.hidden) return;
+    if (homeGalleryOpener && event.key === 'Tab') {
+      const controls = [closeButton, lightboxPrev, lightboxNext].filter(button => button && !button.hidden && !button.disabled);
+      if (controls.length) {
+        event.preventDefault();
+        const index = controls.indexOf(document.activeElement);
+        const nextIndex = index < 0 ? (event.shiftKey ? controls.length - 1 : 0) : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
+        controls[nextIndex].focus();
+      }
+      return;
+    }
+    if (activeProjectImages.length <= 1) return;
+    if (homeGalleryOpener && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) event.preventDefault();
     if (event.key === 'ArrowLeft') {
       activeProjectIndex = (activeProjectIndex - 1 + activeProjectImages.length) % activeProjectImages.length;
       showLightboxProjectImage();

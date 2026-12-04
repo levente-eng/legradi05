@@ -37,6 +37,10 @@
 .home-retail-gallery .home-retail-cta{margin-top:2rem}
 .home-retail-gallery .retail-arrow[hidden]{display:none}
 @media(max-width:640px){.home-retail-gallery .home-retail-grid{grid-auto-columns:100%;--retail-gap:12px}.home-retail-gallery .home-retail-photo{height:clamp(300px,105vw,540px)}}
+
+.lightbox.is-home-gallery{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);touch-action:pan-y pinch-zoom}
+.lightbox.is-home-gallery img{width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain}
+@media(max-width:640px){.lightbox.is-home-gallery{padding:3.5rem 1rem 4.5rem}.lightbox.is-home-gallery p{bottom:1rem}}
 </style>
 </head>
 <body data-page="home">
@@ -274,84 +278,37 @@
 <p>Az oldal a működéshez szükséges helyi tárolást használ. További részletek az <a href="adatkezeles.html">adatkezelési tájékoztatóban</a>.</p>
 <button class="button button-small button-red" data-cookie-accept="" type="button">Rendben</button>
 </div>
-<script defer="True" src="assets/js/i18n.js?v=20260818-lang1"></script><script defer="" src="assets/js/main.js?v=20260818-references"></script>
+<script defer="True" src="assets/js/i18n.js?v=20260818-lang1"></script><script defer="" src="assets/js/main.js?v=20261204-gallery"></script>
 <script id="home-retail-carousel-script">
 document.addEventListener('DOMContentLoaded', () => {
   const section = document.getElementById('home-retail-gallery');
   if (!section) return;
   const track = section.querySelector('.home-retail-grid');
   const slides = Array.from(track.querySelectorAll('.home-retail-photo'));
-  const buttons = slides.map(slide => slide.querySelector('[data-lightbox-src]'));
   const counter = section.querySelector('[data-retail-counter]');
   const mobile = window.matchMedia('(max-width:640px)');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const perView = () => mobile.matches ? 1 : 2;
   const step = () => slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth;
   const first = () => Math.min(slides.length - perView(), Math.max(0, Math.round(track.scrollLeft / (step() || 1))));
-  let target = 0;
-  let scrollTimer;
   function refresh() {
     const start = first();
     counter.textContent = (perView() === 1 ? String(start + 1) : (start + 1) + '–' + Math.min(slides.length, start + perView())) + ' / ' + slides.length;
   }
   function move(delta) {
     const max = slides.length - perView();
-    target += delta * perView();
+    let target = first() + delta * perView();
     if (target > max) target = 0;
     if (target < 0) target = max;
-    track.scrollTo({left:target * step(),behavior:reduced.matches ? 'instant' : 'smooth'});
-    counter.textContent = (perView() === 1 ? String(target + 1) : (target + 1) + '–' + Math.min(slides.length,target + perView())) + ' / ' + slides.length;
+    track.scrollTo({left:target * step(),behavior:'instant'});
+    refresh();
   }
-  track.addEventListener('scroll', () => {refresh();clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{target=first();refresh();},160);},{passive:true});
+  track.addEventListener('scroll', refresh, {passive:true});
   section.querySelector('[data-retail-prev]').addEventListener('click',()=>move(-1));
   section.querySelector('[data-retail-next]').addEventListener('click',()=>move(1));
-  track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}});
-  window.addEventListener('resize',()=>{target=first();refresh();},{passive:true});
+  track.addEventListener('keydown',e=>{if(document.querySelector('[data-lightbox]:not([hidden])'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}});
+  window.addEventListener('resize',refresh,{passive:true});
   refresh();
 
-  // Keep the existing site's lightbox close behavior, but browse the entire new gallery.
-  const box = document.querySelector('[data-lightbox]');
-  const img = box?.querySelector('img');
-  const caption = box?.querySelector('p');
-  const previous = box?.querySelector('[data-lightbox-prev]');
-  const next = box?.querySelector('[data-lightbox-next]');
-  const close = box?.querySelector('.lightbox-close');
-  if (!box || !img || !previous || !next) return;
-  let active = -1;
-  let opener = null;
-  let touch = null;
-  function show(index) {
-    active=(index+buttons.length)%buttons.length;
-    const button=buttons[active];
-    img.src=button.dataset.lightboxSrc;
-    img.alt=button.dataset.lightboxCaption||'';
-    if(caption) caption.textContent=(button.dataset.lightboxCaption||'')+' — '+(active+1)+' / '+buttons.length;
-  }
-  function open(index,button){
-    opener=button;show(index);box.hidden=false;previous.hidden=false;next.hidden=false;
-    document.body.style.overflow='hidden';close?.focus();
-  }
-  track.addEventListener('click',event=>{
-    const button=event.target.closest('[data-lightbox-src]');
-    const index=buttons.indexOf(button);
-    if(index<0)return;
-    event.preventDefault();event.stopPropagation();open(index,button);
-  },true);
-  const isActive=()=>active>=0&&!box.hidden;
-  previous.addEventListener('click',()=>{if(isActive())show(active-1);});
-  next.addEventListener('click',()=>{if(isActive())show(active+1);});
-  document.addEventListener('keydown',event=>{
-    if(!isActive())return;
-    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();show(active+(event.key==='ArrowLeft'?-1:1));}
-  });
-  box.addEventListener('touchstart',event=>{if(isActive()&&event.touches.length===1){const t=event.touches[0];touch={x:t.clientX,y:t.clientY};}else touch=null;},{passive:true});
-  box.addEventListener('touchend',event=>{
-    if(!touch||!isActive())return;
-    const t=event.changedTouches[0];const dx=t.clientX-touch.x,dy=t.clientY-touch.y;touch=null;
-    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)show(active+(dx<0?1:-1));
-  },{passive:true});
-  box.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
-  new MutationObserver(()=>{if(box.hidden&&active>=0){active=-1;opener?.focus({preventScroll:true});opener=null;}}).observe(box,{attributes:true,attributeFilter:['hidden']});
 });
 </script>
 </body>
